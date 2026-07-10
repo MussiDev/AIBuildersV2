@@ -1,0 +1,22 @@
+{
+  "name": "finanzas-gastos-compartidos",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm --filter @app/shared build && pnpm -r --filter=!@app/shared build",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "test": "pnpm --filter @app/shared build && pnpm -r test",
+    "lint": "pnpm -r lint",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "prisma:migrate": "pnpm --filter @app/api prisma:migrate",
+    "prisma:seed": "pnpm --filter @app/api prisma:seed"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
