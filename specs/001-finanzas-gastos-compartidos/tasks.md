@@ -28,12 +28,12 @@ Monorepo pnpm: `apps/api` (NestJS), `apps/web` (Next.js), `packages/shared` (dom
 
 **Purpose**: Inicialización del monorepo y tooling
 
-- [ ] T001 Crear estructura de monorepo pnpm (workspaces: apps/api, apps/web, packages/shared, packages/config) con `pnpm-workspace.yaml` y `package.json` raíz
-- [ ] T002 [P] Inicializar backend NestJS en `apps/api` con TypeScript
-- [ ] T003 [P] Inicializar frontend Next.js (mobile-first) en `apps/web` con TypeScript
-- [ ] T004 [P] Inicializar `packages/shared` con subcarpetas `src/money` y `src/types`
-- [ ] T005 [P] Configurar tooling compartido en `packages/config`: tsconfig base, ESLint con regla que prohíbe `number`/`float` para montos (Const.), config base de Vitest
-- [ ] T006 [P] Crear `.env.example` (solo nombres, sin valores): `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `EMAIL_*` (Const. IV)
+- [X] T001 Crear estructura de monorepo pnpm (workspaces: apps/api, apps/web, packages/shared, packages/config) con `pnpm-workspace.yaml` y `package.json` raíz
+- [X] T002 [P] Inicializar backend NestJS en `apps/api` con TypeScript
+- [X] T003 [P] Inicializar frontend Next.js (mobile-first) en `apps/web` con TypeScript
+- [X] T004 [P] Inicializar `packages/shared` con subcarpetas `src/money` y `src/types`
+- [X] T005 [P] Configurar tooling compartido en `packages/config`: tsconfig base, ESLint con regla que prohíbe `number`/`float` para montos (Const.), config base de Vitest
+- [X] T006 [P] Crear `.env.example` (solo nombres, sin valores): `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `EMAIL_*` (Const. IV)
 
 ---
 
@@ -43,20 +43,20 @@ Monorepo pnpm: `apps/api` (NestJS), `apps/web` (Next.js), `packages/shared` (dom
 
 **⚠️ CRITICAL**: Ninguna historia puede empezar hasta completar esta fase
 
-- [ ] T007 Configurar Prisma en `apps/api` (datasource PostgreSQL vía `DATABASE_URL`) y crear `PrismaService` en `apps/api/src/prisma/prisma.service.ts`
-- [ ] T008 Definir el esquema Prisma completo (todas las entidades de data-model.md, montos `Decimal`, índices) en `apps/api/prisma/schema.prisma` y generar la migración inicial
-- [ ] T009 [P] Escribir tests de las primitivas de dinero decimal (suma/resta/comparación/formato, sin float) en `packages/shared/test/money.primitives.spec.ts` (deben fallar)
-- [ ] T010 [P] Implementar primitivas de dinero decimal en `packages/shared/src/money/decimal.ts` (basadas en Decimal, nunca `number`) — RNF-11
-- [ ] T011 [P] Definir esquemas Zod base (monto > 0, ≤ 2 decimales, fecha requerida, campos obligatorios) en `packages/shared/src/types/validation.ts` — FR-028/029/030
-- [ ] T012 Implementar filtro global de errores legibles (FR-032) e interceptor de `requestId` + logging de 5xx (NFR-010) en `apps/api/src/common/`
-- [ ] T013 Implementar hashing Argon2id y estrategia JWT (access + refresh) con Passport en `apps/api/src/modules/auth/` — NFR-001
-- [ ] T014 Implementar persistencia y revocación de tokens (`RefreshToken`, `PasswordResetToken` hasheados) e invalidación por `passwordChangedAt` en `apps/api/src/modules/auth/token.service.ts` — NFR-013
-- [ ] T015 [P] Escribir tests de guards de acceso (propiedad, membresía, rol creador/autor; denegación por URL/API) en `apps/api/test/integration/access-control.spec.ts` (deben fallar) — FR-027/NFR-003
-- [ ] T016 Implementar guards de acceso y filtrado backend (ownership, membership activa, rol) en `apps/api/src/common/guards/` — FR-027/NFR-003
-- [ ] T017 [P] Implementar puerto de email `EmailPort` + implementación inyectable por config en `apps/api/src/modules/auth/email/` — R8/FR-003
-- [ ] T017b Manejar y notificar el fallo de envío de email (recuperación de contraseña e invitaciones) sin bloquear el resto de la operación ni exponer detalle del proveedor, propagando un mensaje legible en `apps/api/src/modules/auth/email/` — FR-032d
-- [ ] T018 Implementar endpoints de auth: register (con moneda por defecto y siembra de categorías predefinidas), login, logout, password forgot/reset en `apps/api/src/modules/auth/auth.controller.ts` — FR-001/002/003/004/011, NFR-013
-- [ ] T019 [P] Configurar cliente API y manejo de sesión/token en el frontend en `apps/web/src/lib/api-client.ts`
+- [X] T007 Configurar Prisma en `apps/api` (datasource PostgreSQL vía `DATABASE_URL`) y crear `PrismaService` en `apps/api/src/prisma/prisma.service.ts`
+- [X] T008 Definir el esquema Prisma completo (todas las entidades de data-model.md, montos `Decimal`, índices) en `apps/api/prisma/schema.prisma` y generar la migración inicial
+- [X] T009 [P] Escribir tests de las primitivas de dinero decimal (suma/resta/comparación/formato, sin float) en `packages/shared/test/money.primitives.spec.ts` (deben fallar)
+- [X] T010 [P] Implementar primitivas de dinero decimal en `packages/shared/src/money/decimal.ts` (basadas en Decimal, nunca `number`) — RNF-11
+- [X] T011 [P] Definir esquemas Zod base (monto > 0, ≤ 2 decimales, fecha requerida, campos obligatorios) en `packages/shared/src/types/validation.ts` — FR-028/029/030
+- [X] T012 Implementar filtro global de errores legibles (FR-032) e interceptor de `requestId` + logging de 5xx (NFR-010) en `apps/api/src/common/`
+- [X] T013 Implementar hashing Argon2id y estrategia JWT (access + refresh) con Passport en `apps/api/src/modules/auth/` — NFR-001
+- [X] T014 Implementar persistencia y revocación de tokens (`RefreshToken`, `PasswordResetToken` hasheados) e invalidación por `passwordChangedAt` en `apps/api/src/modules/auth/token.service.ts` — NFR-013
+- [X] T015 [P] Escribir tests de guards de acceso (propiedad, membresía, rol creador/autor; denegación por URL/API) en `apps/api/test/integration/access-control.spec.ts` (deben fallar) — FR-027/NFR-003
+- [X] T016 Implementar guards de acceso y filtrado backend (ownership, membership activa, rol) en `apps/api/src/common/guards/` — FR-027/NFR-003
+- [X] T017 [P] Implementar puerto de email `EmailPort` + implementación inyectable por config en `apps/api/src/modules/auth/email/` — R8/FR-003
+- [X] T017b Manejar y notificar el fallo de envío de email (recuperación de contraseña e invitaciones) sin bloquear el resto de la operación ni exponer detalle del proveedor, propagando un mensaje legible en `apps/api/src/modules/auth/email/` — FR-032d
+- [X] T018 Implementar endpoints de auth: register (con moneda por defecto y siembra de categorías predefinidas), login, logout, password forgot/reset en `apps/api/src/modules/auth/auth.controller.ts` — FR-001/002/003/004/011, NFR-013
+- [X] T019 [P] Configurar cliente API y manejo de sesión/token en el frontend en `apps/web/src/lib/api-client.ts`
 
 **Checkpoint**: Base lista — un usuario puede registrarse, iniciar y cerrar sesión, y todo acceso queda autorizado y filtrado en el backend.
 
@@ -70,21 +70,21 @@ Monorepo pnpm: `apps/api` (NestJS), `apps/web` (Next.js), `packages/shared` (dom
 
 ### Tests for User Story 1 ⚠️ (escribir primero, deben fallar)
 
-- [ ] T020 [P] [US1] Test de contrato de `/categories` (CRUD, 409 categoría en uso) en `apps/api/test/contract/categories.spec.ts`
-- [ ] T021 [P] [US1] Test de contrato de `/movements` y `/movements/balance` (crear/editar/eliminar, paginación 50, saldo) en `apps/api/test/contract/movements.spec.ts`
-- [ ] T022 [P] [US1] Test de contrato de `/users/me/currency` (éxito sin datos; 409 con datos) en `apps/api/test/contract/user-currency.spec.ts` — FR-004b
-- [ ] T023 [P] [US1] Test de integración V1 (register → ingreso → egreso → saldo correcto) en `apps/api/test/integration/personal-finances.spec.ts`
+- [X] T020 [P] [US1] Test de contrato de `/categories` (CRUD, 409 categoría en uso) en `apps/api/test/contract/categories.spec.ts`
+- [X] T021 [P] [US1] Test de contrato de `/movements` y `/movements/balance` (crear/editar/eliminar, paginación 50, saldo) en `apps/api/test/contract/movements.spec.ts`
+- [X] T022 [P] [US1] Test de contrato de `/users/me/currency` (éxito sin datos; 409 con datos) en `apps/api/test/contract/user-currency.spec.ts` — FR-004b
+- [X] T023 [P] [US1] Test de integración V1 (register → ingreso → egreso → saldo correcto) en `apps/api/test/integration/personal-finances.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T024 [P] [US1] Implementar módulo de categorías (crear/editar; eliminar solo sin movimientos, bloquear en uso; predefinidas) en `apps/api/src/modules/categories/` — FR-009/010/011
-- [ ] T025 [P] [US1] Implementar módulo de movimientos personales manuales (crear/editar/eliminar, nota, paginación date DESC) en `apps/api/src/modules/movements/` — FR-005/006/007/031
-- [ ] T026 [US1] Rechazar edición/eliminación directa de movimientos con `origin=DERIVED` (403) en el servicio de movimientos — FR-006
-- [ ] T027 [US1] Implementar cálculo de saldo personal (Σ ingresos − Σ egresos) en `apps/api/src/modules/movements/balance.service.ts` — FR-008
-- [ ] T028 [US1] Implementar cambio de moneda por defecto con guarda "sin movimientos ni membresías" en `apps/api/src/modules/users/users.service.ts` — FR-004b
-- [ ] T029 [US1] Cablear validación Zod (monto > 0, ≤ 2 decimales, obligatorios) y mensajes legibles en movimientos y categorías — FR-028/029/030/032
-- [ ] T030 [P] [US1] Frontend: pantallas de movimientos y categorías con estados vacío/carga/error y formato es-AR en `apps/web/src/features/movements/` — FR-032b/c
-- [ ] T031 [P] [US1] Frontend: gestión de moneda por defecto (habilitada solo sin datos) en `apps/web/src/features/account/`
+- [X] T024 [P] [US1] Implementar módulo de categorías (crear/editar; eliminar solo sin movimientos, bloquear en uso; predefinidas) en `apps/api/src/modules/categories/` — FR-009/010/011
+- [X] T025 [P] [US1] Implementar módulo de movimientos personales manuales (crear/editar/eliminar, nota, paginación date DESC) en `apps/api/src/modules/movements/` — FR-005/006/007/031
+- [X] T026 [US1] Rechazar edición/eliminación directa de movimientos con `origin=DERIVED` (403) en el servicio de movimientos — FR-006
+- [X] T027 [US1] Implementar cálculo de saldo personal (Σ ingresos − Σ egresos) en `apps/api/src/modules/movements/balance.service.ts` — FR-008
+- [X] T028 [US1] Implementar cambio de moneda por defecto con guarda "sin movimientos ni membresías" en `apps/api/src/modules/users/users.service.ts` — FR-004b
+- [X] T029 [US1] Cablear validación Zod (monto > 0, ≤ 2 decimales, obligatorios) y mensajes legibles en movimientos y categorías — FR-028/029/030/032
+- [X] T030 [P] [US1] Frontend: pantallas de movimientos y categorías con estados vacío/carga/error y formato es-AR en `apps/web/src/features/movements/` — FR-032b/c
+- [X] T031 [P] [US1] Frontend: gestión de moneda por defecto (habilitada solo sin datos) en `apps/web/src/features/account/`
 
 **Checkpoint**: US1 funcional e independiente — control de finanzas personales completo sin grupos.
 
