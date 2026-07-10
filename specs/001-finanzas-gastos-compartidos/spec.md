@@ -18,6 +18,9 @@
 - Q: ¿Qué miembro puede editar o eliminar un gasto compartido? → A: Solo quien registró el gasto (su autor); el pagador, si es otra persona, no puede editarlo ni eliminarlo por ese solo hecho.
 - Q: ¿El usuario puede editar/eliminar directamente el egreso personal autogenerado por un gasto compartido (posible conflicto FR-006 vs FR-024)? → A: No. El egreso derivado es de solo lectura desde las finanzas personales; su monto solo cambia editando el gasto compartido de origen (FR-024) y solo se elimina al eliminar ese gasto (FR-025). La edición/eliminación directa aplica únicamente a movimientos personales cargados manualmente.
 - Q: ¿En qué moneda se registra el egreso personal autogenerado cuando la moneda del grupo difiere de la moneda por defecto del usuario? → A: No puede diferir. En el MVP un grupo solo admite miembros cuya moneda por defecto coincide con la moneda del grupo; el sistema rechaza sumar a un miembro con otra moneda. Así, la moneda del grupo, la del gasto y la del egreso personal derivado son siempre la misma, sin conversión ni ledgers mixtos.
+- Q: Dado el MVP mono-moneda, ¿cómo se corrige haber elegido una moneda equivocada al alta sin introducir conversión? → A: Se permite cambiar la moneda por defecto SOLO si la cuenta no tiene datos que generarían monedas mezcladas: sin movimientos y sin membresías de grupo (activas ni históricas). Con historial financiero, el cambio se bloquea e informa el motivo. No hay conversión en ningún caso.
+- Q: ¿Qué registros de seguridad/auditoría lleva la cuenta más allá del hash de contraseña? → A: Se registra `passwordChangedAt`; todo token de acceso/refresh emitido antes de ese instante queda invalidado. Los tokens de recuperación de contraseña y de refresh de sesión se persisten como entidades propias con expiración y estado, no viven solo dentro del JWT.
+- Q: ¿Dónde se aplican el filtrado y el alcance de datos por usuario y por grupo? → A: Siempre en el backend. El servidor filtra y autoriza toda lista y todo recurso por usuario/membresía; el frontend nunca recibe datos fuera del alcance del usuario ni decide el filtrado (defensa en profundidad, no seguridad por interfaz).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,6 +131,7 @@ El usuario abre un panel inicial que resume, en un solo lugar, su saldo personal
 - **FR-002** (RF-04, RF-05): El sistema DEBE permitir iniciar y cerrar sesión con email y contraseña.
 - **FR-003** (RF-06): El sistema DEBE permitir recuperar la contraseña mediante un enlace enviado por email.
 - **FR-004** (RF-07): El sistema DEBE permitir al usuario definir su moneda por defecto al crear la cuenta.
+- **FR-004b**: El sistema DEBE permitir cambiar la moneda por defecto del usuario **únicamente cuando la cuenta no tenga movimientos ni membresías de grupo** (activas ni históricas). Si existe cualquier dato financiero que produciría monedas mezcladas, el cambio DEBE rechazarse informando el motivo. En ningún caso hay conversión de montos ya registrados.
 
 **Finanzas personales**
 
@@ -187,7 +191,8 @@ El usuario abre un panel inicial que resume, en un solo lugar, su saldo personal
 
 - **NFR-001** (RNF-04): Las contraseñas DEBEN almacenarse con un algoritmo de hashing fuerte y salado, resistente a fuerza bruta; NUNCA en texto plano ni con hashing reversible.
 - **NFR-002** (RNF-05): Toda la comunicación entre cliente y servidor DEBE realizarse sobre un canal cifrado (HTTPS/TLS 1.2 o superior).
-- **NFR-003** (RNF-06): El control de acceso de FR-027 DEBE aplicarse en el servidor para toda vía de acceso (interfaz, URL directa y API), no solo ocultando controles en la interfaz.
+- **NFR-003** (RNF-06): El control de acceso Y el filtrado de datos de FR-027 DEBEN resolverse en el **backend** para toda vía de acceso (interfaz, URL directa y API). El servidor acota cada consulta y lista por usuario y por membresía antes de responder; el frontend NUNCA recibe datos fuera del alcance del usuario ni es responsable del filtrado. Ocultar controles en la interfaz no cuenta como control de acceso.
+- **NFR-013** (RNF-04): El sistema DEBE registrar el instante del último cambio de contraseña (`passwordChangedAt`) e invalidar todo token de acceso y de refresh emitido con anterioridad a ese instante. Los tokens de recuperación de contraseña y de refresh de sesión DEBEN persistirse con expiración y estado, y poder revocarse (p. ej. al cerrar sesión o restablecer la contraseña); no DEBEN ser válidos indefinidamente ni depender solo del contenido del JWT.
 - **NFR-004** (RNF-01): Cada pantalla principal DEBE cargar su contenido en menos de 2 segundos con una conexión de 10 Mbps.
 - **NFR-005** (RNF-02): El cálculo de balances de un grupo de hasta 20 miembros y 1.000 gastos DEBE completarse en menos de 1 segundo.
 - **NFR-006** (RNF-08): La interfaz DEBE ser responsive y usable, sin scroll horizontal y con controles operables, desde 320 px de ancho (mobile-first).
@@ -200,7 +205,9 @@ El usuario abre un panel inicial que resume, en un solo lugar, su saldo personal
 
 ### Key Entities *(include if feature involves data)*
 
-- **Usuario**: persona con cuenta. Atributos clave: email (único), credencial protegida, moneda por defecto. Es dueño de sus movimientos y categorías; puede ser miembro de varios grupos.
+- **Usuario**: persona con cuenta. Atributos clave: email (único), credencial protegida (hash), moneda por defecto (cambiable solo sin datos financieros, FR-004b), y `passwordChangedAt` para invalidar tokens previos (NFR-013). Es dueño de sus movimientos y categorías; puede ser miembro de varios grupos.
+- **Token de recuperación de contraseña**: registro asociado a un usuario para el flujo de restablecimiento (FR-003). Atributos: valor opaco, expiración y estado (pendiente/usado/expirado). De un solo uso.
+- **Token de refresh / sesión**: registro que respalda la sesión del usuario y permite renovar el acceso (FR-002). Atributos: valor, expiración, estado (activo/revocado). Se revoca al cerrar sesión o al cambiar la contraseña (NFR-013).
 - **Movimiento personal**: ingreso o egreso del usuario. Atributos: tipo (ingreso/egreso), monto (decimal exacto), `currency_code`, fecha, categoría, nota opcional, y origen (**manual** o **derivado** de un gasto compartido). Los movimientos manuales son editables/eliminables por el usuario; los derivados son de solo lectura y su ciclo de vida depende del gasto compartido de origen (FR-023/024/025).
 - **Categoría**: etiqueta de clasificación de movimientos, propia del usuario. Puede ser predefinida o creada por el usuario. No puede eliminarse si tiene movimientos asociados.
 - **Grupo**: espacio de gastos compartidos con un nombre y una moneda única (fijada en la creación con la moneda del creador). Todos sus miembros comparten esa moneda. Tiene miembros y gastos compartidos, y registra a su **creador** (único habilitado para eliminar el grupo).
@@ -227,7 +234,7 @@ El usuario abre un panel inicial que resume, en un solo lugar, su saldo personal
 - **Alcance MVP**: este spec cubre el MVP núcleo del PRD. Quedan fuera de esta entrega los requerimientos de Fase 2: filtros de movimientos (RF-16/17), presupuestos (RF-18/19/20), divisiones por monto exacto y por porcentaje (RF-26/27), liquidación optimizada de deudas (RF-30) y reportes/export CSV (RF-39/40).
 - **Fuera de alcance del producto** (§6 del PRD): multi-moneda con conversión, integración bancaria/open banking, apps nativas, pasarelas de pago, gastos recurrentes automáticos, modo offline, adjuntar imágenes de comprobantes e internacionalización a otros idiomas.
 - **Mono-moneda**: el MVP opera con una sola moneda por usuario y una moneda única por grupo. Un grupo solo admite miembros cuya moneda por defecto coincide con la del grupo (FR-013), por lo que nunca hay ledgers ni balances con monedas mezcladas. El modelo persiste `currency_code` por monto y por grupo para habilitar multi-moneda a futuro sin migración destructiva, pero no hay conversión ahora.
-- **Moneda fija tras el alta**: la moneda por defecto del usuario y la moneda de cada grupo se definen en su creación y no se cambian en el MVP (cambiarlas exigiría conversión, que está fuera de alcance). Default asumido ante la ausencia de un requisito explícito.
+- **Cambio de moneda acotado**: la moneda por defecto del usuario puede cambiarse solo mientras la cuenta no tenga datos financieros (FR-004b); una vez que hay movimientos o membresías, queda fija (cambiarla exigiría conversión, fuera de alcance). La moneda de cada grupo es fija desde su creación.
 - **Roles mínimos**: no hay roles granulares tipo admin. La única distinción es que el **creador** del grupo puede eliminarlo (FR-022b); en todo lo demás, todos los miembros tienen las mismas capacidades.
 - **Idioma**: la interfaz del MVP está en español (es-AR).
 - **Dependencias externas**: se asume disponible un servicio de email transaccional (recuperación de contraseña e invitaciones), hosting con HTTPS y respaldos automáticos, y un motor de datos con soporte de decimales exactos y transacciones.
