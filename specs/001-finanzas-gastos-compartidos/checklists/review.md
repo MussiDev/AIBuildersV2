@@ -41,7 +41,7 @@
 - [x] CHK022 ¿El objetivo de onboarding (<2 min hasta primer movimiento) define un inicio y un fin medibles? [Measurability, Spec §SC-001] → OK
 - [x] CHK023 ¿El criterio de sincronía gasto↔egreso personal (SC-005) es verificable para los tres casos: crear, editar, eliminar? [Measurability, Spec §SC-005] → OK
 - [x] CHK024 ¿El criterio de "0 accesos indebidos" (SC-006) es verificable contra todos los tipos de dato, no solo grupos? [Measurability, Spec §SC-006] → OK (FR-027 + NFR-003)
-- [ ] CHK025 ¿Cada Functional Requirement tiene al menos un escenario de aceptación o SC asociado y trazable? [Traceability] → PARCIAL: los FR/NFR nuevos (FR-032b/c/d, NFR-004..012) aún no tienen escenario Given/When/Then propio; su verificación se detallará en tasks/plan.
+- [x] CHK025 ¿Cada Functional Requirement tiene al menos un escenario de aceptación o SC asociado y trazable? [Traceability] → Resuelto: se agregaron escenarios para FR-004b (US1 esc. 7/8), NFR-013 (US4 esc. 4) y FR-032b/c/d (Edge Cases). Los NFR de rendimiento/seguridad/respaldo se verifican vía SC medibles (SC-002..006) y criterios objetivos, no vía Given/When/Then (correcto para requisitos no funcionales).
 
 ## Scenario & Edge Case Coverage
 
@@ -68,8 +68,15 @@
 - [x] CHK037 ¿Existe conflicto entre "el usuario puede editar cualquier movimiento personal" (FR-006) y "el egreso autogenerado se controla desde el gasto compartido" (FR-024)? ¿Se especifica si el usuario puede editar directamente el egreso derivado? [Conflict, Spec §FR-006/FR-024] → Resuelto: FR-006 (egreso derivado de solo lectura) + Clarifications
 - [x] CHK038 ¿Se define qué moneda usa el egreso personal autogenerado cuando la moneda del grupo difiere de la moneda por defecto del usuario? [Ambiguity/Gap, Spec §FR-023/FR-036] → Resuelto: no puede diferir — un grupo solo admite miembros de su misma moneda (FR-013 + US2 esc. 3b); moneda de grupo/gasto/egreso siempre coinciden, sin ledgers mixtos.
 
+## Requisitos incorporados tras la revisión (Sesión 2026-07-10)
+
+- [x] CHK039 ¿Está definida la regla de cambio de moneda por defecto sin ambigüedad, incluyendo la condición que lo habilita/bloquea y la ausencia de conversión? [Clarity/Completeness, Spec §FR-004b] → Resuelto: FR-004b + US1 esc. 7/8 + Clarifications
+- [x] CHK040 ¿Están especificados los requisitos de invalidación de tokens ante cambio de contraseña y la persistencia de tokens de refresh/recuperación? [Completeness, Spec §NFR-013] → Resuelto: NFR-013 + entidades PasswordResetToken/RefreshToken + US4 esc. 4
+- [x] CHK041 ¿Está explícito que el filtrado y el acotamiento de datos se resuelven en el backend y no en el frontend? [Clarity/Consistency, Spec §NFR-003] → Resuelto: NFR-003 reforzado + notas de seguridad del contrato
+- [x] CHK042 ¿Es consistente la nueva regla de cambio de moneda (FR-004b) con la moneda fija del grupo y la membresía por moneda coincidente (FR-012/FR-013)? [Consistency] → OK: usuario sin datos puede cambiar; con membresías queda fijo, preservando la invariante de grupo mono-moneda
+
 ## Notes
 
 - Marcá cada ítem con `[x]` cuando el requisito correspondiente esté bien escrito (o intencionalmente fuera de alcance y documentado como tal).
 - Un ítem marcado `[Gap]` que NO se resuelve debería o bien agregarse al spec, o bien documentarse explícitamente como fuera de alcance del MVP.
-- **Estado tras resolución (2026-07-10): 37/38 ítems resueltos.** Único pendiente: CHK025 (escenarios de aceptación explícitos para los FR/NFR recién agregados) — se completará al generar `tasks.md`, donde cada requisito recibe su verificación.
+- **Estado tras resolución (2026-07-10): 42/42 ítems resueltos.** CHK025 cerrado con escenarios de aceptación para FR-004b, NFR-013 y FR-032b/c/d; se agregaron CHK039–CHK042 para cubrir el cambio de moneda, la seguridad de tokens y el filtrado backend incorporados en la última revisión del spec.

@@ -40,6 +40,8 @@ Una persona crea su cuenta, elige su moneda por defecto y empieza a registrar su
 4. **Given** un movimiento personal existente de $500, **When** el usuario edita su monto a $800 y guarda, **Then** la lista muestra $800 y el saldo se recalcula con el nuevo monto.
 5. **Given** un movimiento personal existente, **When** el usuario lo elimina y confirma la acción, **Then** el movimiento desaparece de la lista y el saldo se recalcula sin ese monto.
 6. **Given** una categoría con al menos un movimiento asociado, **When** el usuario intenta eliminarla, **Then** el sistema rechaza la eliminación e informa que la categoría está en uso.
+7. **Given** una cuenta recién creada sin movimientos ni membresías de grupo, **When** el usuario cambia su moneda por defecto, **Then** el sistema la actualiza sin convertir ningún dato.
+8. **Given** una cuenta con al menos un movimiento o una membresía de grupo, **When** el usuario intenta cambiar su moneda por defecto, **Then** el sistema rechaza el cambio e informa que ya no es posible (hay datos financieros).
 
 ---
 
@@ -97,6 +99,7 @@ El usuario abre un panel inicial que resume, en un solo lugar, su saldo personal
 1. **Given** un usuario con movimientos personales y grupos, **When** abre el panel inicial, **Then** el sistema muestra su saldo personal y el total adeudado/por cobrar en grupos.
 2. **Given** un usuario que no es miembro de un grupo, **When** intenta acceder a la URL de ese grupo, **Then** el sistema deniega el acceso.
 3. **Given** un usuario A y un movimiento personal del usuario B, **When** A intenta acceder a ese movimiento por URL o API, **Then** el sistema deniega el acceso.
+4. **Given** un usuario con sesión activa, **When** cambia o restablece su contraseña, **Then** los tokens de acceso y de refresh emitidos antes de ese instante quedan invalidados y debe volver a iniciar sesión.
 
 ---
 
@@ -113,6 +116,9 @@ El usuario abre un panel inicial que resume, en un solo lugar, su saldo personal
 - **Confirmación de borrado**: eliminar un movimiento, un gasto compartido o un grupo requiere confirmación explícita.
 - **Borrado de grupo por no-creador**: un miembro que no creó el grupo no puede eliminarlo; la acción no está disponible o se rechaza.
 - **Edición/borrado de gasto por no-autor**: un miembro que no registró el gasto compartido (incluido el pagador si no fue quien lo cargó) no puede editarlo ni eliminarlo; la acción no está disponible o se rechaza.
+- **Estado vacío**: una lista sin datos (sin movimientos, sin grupos o sin gastos) muestra un estado vacío con mensaje y acción sugerida, no una pantalla en blanco ni un error.
+- **Estado de carga**: durante una operación asíncrona (guardar, recalcular balances, cargar una lista) se muestra un indicador de carga distinguible de un error.
+- **Fallo de envío de email**: si falla el envío del enlace de recuperación o de una invitación, el sistema informa el fallo sin exponer detalle técnico del proveedor ni bloquear el resto de la operación.
 - **Listas largas**: las listas de movimientos y de gastos de grupo se paginan a un máximo de 50 ítems por página, ordenadas por fecha descendente.
 - **Edición concurrente**: si dos miembros editan el mismo gasto de grupo, el segundo guardado sobre una versión desactualizada se rechaza con un mensaje de conflicto (control optimista por versión, NFR-009), sin corromper balances.
 - **Egreso derivado de solo lectura**: el usuario no puede editar ni eliminar directamente el egreso personal generado por un gasto compartido; debe hacerlo desde el gasto de origen (FR-006, FR-024/025).
