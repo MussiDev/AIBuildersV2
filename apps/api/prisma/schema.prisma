@@ -1,0 +1,213 @@
+// Prisma schema — Finanzas Personales + Gastos Compartidos
+// Todos los montos son Decimal @db.Decimal(19,2) (NUMERIC), nunca float (RNF-11).
+// currency_code ISO 4217 (RNF-17). PK UUID; createdAt/updatedAt salvo indicación.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MovementType {
+  INCOME
+  EXPENSE
+}
+
+enum MovementOrigin {
+  MANUAL
+  DERIVED
+}
+
+enum GroupMemberStatus {
+  ACTIVE
+  LEFT
+}
+
+enum InvitationStatus {
+  PENDING
+  USED
+  EXPIRED
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  passwordHash      String
+  passwordChangedAt DateTime  @default(now())
+  defaultCurrency   String    @db.Char(3)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  movements          Movement[]
+  categories         Category[]
+  refreshTokens      RefreshToken[]
+  passwordResetToken PasswordResetToken[]
+  memberships        GroupMember[]
+  createdGroups      Group[]              @relation("GroupCreator")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  issuedAt  DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id           String  @id @default(uuid())
+  userId       String
+  name         String
+  isPredefined Boolean @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movements Movement[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Movement {
+  id              String         @id @default(uuid())
+  userId          String
+  type            MovementType
+  amount          Decimal        @db.Decimal(19, 2)
+  currencyCode    String         @db.Char(3)
+  date            DateTime       @db.Date
+  categoryId      String
+  note            String?
+  origin          MovementOrigin @default(MANUAL)
+  sharedExpenseId String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  sharedExpense SharedExpense? @relation(fields: [sharedExpenseId], references: [id], onDelete: Cascade)
+
+  // A user has at most one derived movement per shared expense (data-model inv. 4).
+  @@unique([userId, sharedExpenseId])
+  @@index([userId, date])
+}
+
+model Group {
+  id           String   @id @default(uuid())
+  name         String
+  currencyCode String   @db.Char(3)
+  createdById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdBy   User            @relation("GroupCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members     GroupMember[]
+  invitations Invitation[]
+  expenses    SharedExpense[]
+  settlements Settlement[]
+}
+
+model GroupMember {
+  id       String            @id @default(uuid())
+  groupId  String
+  userId   String
+  status   GroupMemberStatus @default(ACTIVE)
+  joinedAt DateTime          @default(now())
+
+  group             Group               @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  authoredExpenses  SharedExpense[]     @relation("ExpenseAuthor")
+  paidExpenses      SharedExpense[]     @relation("ExpensePayer")
+  splits            SharedExpenseSplit[]
+  settlementsFrom   Settlement[]        @relation("SettlementFrom")
+  settlementsTo     Settlement[]        @relation("SettlementTo")
+
+  @@unique([groupId, userId])
+  @@index([groupId, userId])
+}
+
+model Invitation {
+  id        String           @id @default(uuid())
+  groupId   String
+  token     String           @unique
+  status    InvitationStatus @default(PENDING)
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
+
+model SharedExpense {
+  id           String   @id @default(uuid())
+  groupId      String
+  authorId     String
+  payerId      String
+  amount       Decimal  @db.Decimal(19, 2)
+  currencyCode String   @db.Char(3)
+  date         DateTime @db.Date
+  categoryId   String
+  version      Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  group           Group                @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author          GroupMember          @relation("ExpenseAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  payer           GroupMember          @relation("ExpensePayer", fields: [payerId], references: [id], onDelete: Restrict)
+  splits          SharedExpenseSplit[]
+  derivedMovements Movement[]
+
+  @@index([groupId])
+}
+
+model SharedExpenseSplit {
+  id              String  @id @default(uuid())
+  sharedExpenseId String
+  memberId        String
+  amount          Decimal @db.Decimal(19, 2)
+
+  sharedExpense SharedExpense @relation(fields: [sharedExpenseId], references: [id], onDelete: Cascade)
+  member        GroupMember   @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@unique([sharedExpenseId, memberId])
+  @@index([sharedExpenseId])
+  @@index([memberId])
+}
+
+model Settlement {
+  id           String   @id @default(uuid())
+  groupId      String
+  fromMemberId String
+  toMemberId   String
+  amount       Decimal  @db.Decimal(19, 2)
+  date         DateTime @db.Date
+  createdAt    DateTime @default(now())
+
+  group      Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  fromMember GroupMember @relation("SettlementFrom", fields: [fromMemberId], references: [id], onDelete: Restrict)
+  toMember   GroupMember @relation("SettlementTo", fields: [toMemberId], references: [id], onDelete: Restrict)
+
+  @@index([groupId])
+}
