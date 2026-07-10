@@ -4,11 +4,18 @@
 Webapp que unifica finanzas personales (ingresos/egresos/saldo) con gastos compartidos en grupos. Un gasto compartido genera automáticamente el egreso personal del usuario por su parte, eliminando la doble carga.
 
 ## Stack
-- **Frontend:** Next.js
+- **Frontend:** Next.js + Tailwind CSS + shadcn/ui
 - **Backend:** NestJS
 - **BD:** PostgreSQL + Prisma
 - **Monorepo:** pnpm workspaces
 - **Tests:** Vitest
+
+## Estilo de frontend (MUST)
+Regla dura para toda la UI web:
+- **Tailwind CSS + shadcn/ui** para todo componente visual.
+- **Cero colores hardcodeados** (nada de hex/rgb sueltos en los componentes): los colores salen de **tokens** expuestos como variables CSS a través del theme de Tailwind.
+- **Nada de `px`**: usar `rem` (la escala de Tailwind ya es en rem) y espaciados/radios/tipografía por token.
+- **Variables para todo**, incluidos **contenedores reusables** y **primitivas de flexbox reusables** (p. ej. `Container`/`Stack`/`Row`), no estilos inline ad-hoc ni markup de flex repetido.
 
 ## Cómo correr
 ```bash
